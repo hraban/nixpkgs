@@ -268,11 +268,14 @@ stdenv.mkDerivation (finalAttrs: {
 
   doCheck = true;
 
-  # From the INSTALL docs
+  # SBCL leaves test artifacts in the build directory.  Build in a tempdir to
+  # avoid including in the final closure.
   checkPhase = ''
     runHook preCheck
 
-    (cd tests && sh run-tests.sh)
+    test_dir="$(mktemp -d)"
+    cp -r . "$test_dir/sbcl"
+    (cd "$test_dir/sbcl/tests" && sh run-tests.sh)
 
     runHook postCheck
   '';
